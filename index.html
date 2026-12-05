@@ -54,6 +54,9 @@
   .item-btn::before{content:"";position:absolute;left:12px;top:50%;width:5px;height:5px;
     border-radius:50%;background:var(--green-mid);transform:translateY(-50%);}
   .item-btn:hover,.item-btn:active{background:var(--green-soft);color:#1c1c1c;}
+  /* รายการที่กำหนดใน RED_ITEMS: ตัวหนังสือสีแดงสด */
+  .item-btn.hot,.item-btn.hot:hover{color:#ff0000;}
+  .item-btn.hot::before{background:#ff0000;}
   .item-btn.active{background:var(--green-mid);color:#fff;font-weight:600;}
   .item-btn.active::before{background:#fff;}
 
@@ -94,6 +97,7 @@
     .pitem-btn{width:100%;text-align:left;background:transparent;border:none;cursor:pointer;
       padding:7px 12px;font-size:15px;color:#1c1c1c;}
     .pitem-btn:active{background:var(--green-soft);}
+    .pitem-btn.hot{color:#ff0000;}
     .pitem-btn.active{background:var(--green-mid);color:#fff;font-weight:600;}
     .pitem-links{display:none;padding:6px;background:var(--bg);}
     .pitem-links.show{display:block;}
@@ -112,6 +116,8 @@
     .link-row{background:#1a2c22;}
     .link-url{color:#e5f5ec;}
     .item-btn,.pitem-btn{color:#e5f5ec;}
+    .item-btn.hot,.item-btn.hot:hover,.pitem-btn.hot{color:#ff4d4d;}
+    .item-btn.active,.pitem-btn.active{color:#fff;}
   }
 </style>
 </head>
@@ -136,6 +142,26 @@ const itemPanel = document.getElementById('itemPanel');
 const isMobile = () => window.matchMedia('(max-width:680px)').matches;
 
 const API_URL = 'https://script.google.com/macros/s/AKfycbzQ1GDUa6TcGjGgdyXIAAM4sjcDgGXEIAU6EsbHBXNbgL0tlntR6SAFasv-kWo_P1go9Q/exec';
+
+// ===== รายการที่ให้แสดงเป็นสีแดงสด (เพิ่ม/ลบชื่อได้ที่นี่) =====
+const RED_ITEMS = [
+  // หวยลาว
+  'ลาว HD','ลาว Star','ลาวสามัคคี','ลาวพัฒนา','ลาว VIP','ลาวสามัคคี VIP','ลาวสตาร์ VIP','ลาวกาชาด',
+  // หวยฮานอย
+  'ฮานอย TV','ฮานอยกาชาด','ฮานอยเฉพาะกิจ','ฮานอย (พิเศษ)','ฮานอยปกติ','ฮานอย VIP','ฮานอยพัฒนา','ฮานอย (4D)','ฮานอย Extra',
+  // หวยหุ้น
+  'หุ้นเกาหลี','หุ้นนิเคอิ บ่าย','หุ้นจีน บ่าย','หุ้นฮั่งเส็ง บ่าย','หุ้นสิงคโปร์','หุ้นไทย เย็น','หุ้นอินเดีย','หุ้นอียิปต์','หุ้นเยอรมัน','หุ้นอังกฤษ','หุ้นรัสเซีย','หุ้นดาวน์โจนส์',
+  // หวย VIP
+  'เกาหลี VIP','นิเคอิ VIP บ่าย','จีน VIP บ่าย','ฮั่งเส็ง VIP บ่าย','สิงคโปร์ VIP','อังกฤษ VIP','เยอรมัน VIP','รัสเซีย VIP','ดาวน์โจนส์ VIP',
+  // หวย VISA
+  'นิเคอิ VISA บ่าย','จีน VISA บ่าย','ฮั่งเส็ง VISA บ่าย','ฮานอย VISA','อังกฤษ VISA','เยอรมัน VISA','รัสเซีย VISA','ดาวน์โจนส์ VISA'
+];
+// เทียบชื่อแบบไม่สนช่องว่าง วงเล็บ ตัวพิมพ์ และวรรณยุกต์/สระบนล่าง (กันพิมพ์ต่างกันเล็กน้อยในชีต)
+const normName = s => String(s || '').toLowerCase()
+  .replace(/[\s()\[\]]/g, '')
+  .replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '');
+const RED_SET = new Set(RED_ITEMS.map(normName));
+const isRed = name => RED_SET.has(normName(name));
 
 // ===== แคชในเครื่องผู้ใช้: แสดงข้อมูลชุดล่าสุดทันที แล้วอัปเดตเบื้องหลัง =====
 const LS_KEY = 'result941_data';
@@ -224,7 +250,7 @@ function render(){
     list.id = 'cat-list-' + ci;
     cat.items.forEach((item, ii) => {
       const ib = document.createElement('button');
-      ib.className = 'item-btn';
+      ib.className = 'item-btn' + (isRed(item.name) ? ' hot' : '');
       ib.id = 'item-btn-' + ci + '-' + ii;
       ib.textContent = item.name;
       ib.addEventListener('click', () => selectItem(ci, ii));
@@ -265,7 +291,7 @@ function renderItemPanel(ci){
   cat.items.forEach((item, ii) => {
     const row = document.createElement('div');
     row.className = 'pitem';
-    row.innerHTML = `<button class="pitem-btn">${item.name}</button><div class="pitem-links"><div class="links">${buildLinks(item)}</div></div>`;
+    row.innerHTML = `<button class="pitem-btn${isRed(item.name) ? ' hot' : ''}">${item.name}</button><div class="pitem-links"><div class="links">${buildLinks(item)}</div></div>`;
     const b = row.querySelector('.pitem-btn');
     const l = row.querySelector('.pitem-links');
     b.addEventListener('click', () => {
